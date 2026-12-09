@@ -1,0 +1,88 @@
+{
+  "data": {
+    "2023": {
+      "energy_twh": 53.478888332375,
+      "peak_gw": 9.576807
+    },
+    "2024": {
+      "energy_twh": 53.36993394235001,
+      "peak_gw": 9.4656541
+    },
+    "2025": {
+      "energy_twh": 53.4961299661,
+      "peak_gw": 9.5157136
+    }
+  },
+  "brute_force_uniform_peak": {
+    "as measured": {
+      "brute_force_pu": 1.3839999999999577,
+      "pipeline_pu": 1.384,
+      "hot_spot_max_at_brute_force": 119.99443422060116,
+      "next_step_pu": 1.3849999999999576,
+      "hot_spot_max_at_next_step": 120.11738712150436
+    },
+    "shifted 6 months": {
+      "brute_force_pu": 1.1499999999999835,
+      "pipeline_pu": 1.1509,
+      "hot_spot_max_at_brute_force": 119.90231128598595,
+      "next_step_pu": 1.1509999999999834,
+      "hot_spot_max_at_next_step": 120.00760399673516
+    }
+  },
+  "daily_rating_random_days": [
+    {
+      "day": "2025-04-30",
+      "pipeline_pu": 1.2723,
+      "brute_force_pu": 1.27199999999997,
+      "binding": "ageing 1 day/day"
+    },
+    {
+      "day": "2025-07-02",
+      "pipeline_pu": 1.1087,
+      "brute_force_pu": 1.108499999999988,
+      "binding": "ageing 1 day/day"
+    },
+    {
+      "day": "2023-09-06",
+      "pipeline_pu": 1.2051,
+      "brute_force_pu": 1.2049999999999774,
+      "binding": "ageing 1 day/day"
+    },
+    {
+      "day": "2025-09-05",
+      "pipeline_pu": 1.2497,
+      "brute_force_pu": 1.2494999999999725,
+      "binding": "hot-spot 120 C"
+    },
+    {
+      "day": "2024-09-23",
+      "pipeline_pu": 1.2491,
+      "brute_force_pu": 1.2489999999999726,
+      "binding": "hot-spot 120 C"
+    },
+    {
+      "day": "2024-11-14",
+      "pipeline_pu": 1.3428,
+      "brute_force_pu": 1.3424999999999623,
+      "binding": "hot-spot 120 C"
+    },
+    {
+      "day": "2025-01-17",
+      "pipeline_pu": 1.3814,
+      "brute_force_pu": 1.380999999999958,
+      "binding": "hot-spot 120 C"
+    },
+    {
+      "day": "2025-10-24",
+      "pipeline_pu": 1.3414,
+      "brute_force_pu": 1.3409999999999624,
+      "binding": "hot-spot 120 C"
+    }
+  ],
+  "lsoda_onaf_2024": {
+    "hot_spot_max": 78.66681900147472,
+    "ageing_days": 1.1331032260790685,
+    "pipeline_hot_spot_max": 78.667,
+    "pipeline_ageing_days": 1.133
+  }
+}

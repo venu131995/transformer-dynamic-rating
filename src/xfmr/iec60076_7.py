@@ -39,7 +39,10 @@ class ThermalParams:
         return replace(self, **kw)
 
 
-# Typical values of IEC 60076-7:2018 Table 4. Real units should use their own heat-run test values.
+# Time constants, k-factors and exponents: typical values of IEC 60076-7:2018 (OF row assumed). The rated
+# rises dtheta_or, dtheta_hr and the loss ratio R are assumed illustrative values, chosen so that rated load
+# at 20 degC gives the 98 degC reference hot-spot (README, Limitations). Real units should use their own
+# heat-run test values.
 DISTRIBUTION_ONAN = ThermalParams('Distribution ONAN', 0.8, 1.6, 5.0, 1.0, 1.0, 2.0, 180.0, 4.0, 55.0, 23.0,
                                   paper='normal')
 MEDIUM_ONAN = ThermalParams('Medium/large ONAN', 0.8, 1.3, 6.0, 0.5, 2.0, 2.0, 210.0, 10.0, 52.0, 26.0)

@@ -34,8 +34,9 @@ tau_o/k22  d dth2/dt    = (k21 - 1) dtheta_hr K^y - dth2          hot-spot = the
 ```
 
 The two hot-spot terms reproduce the overshoot seen in heat-run tests: the winding heats in minutes, and the
-oil flow catches up later. Parameters are the standard's typical values (Table 4) for four cooling types:
-distribution ONAN, medium/large ONAN, ONAF and OF. Insulation ageing uses the IEC relative ageing rates,
+oil flow catches up later. Parameters are typical values for four cooling types (distribution ONAN,
+medium/large ONAN, ONAF and OF): time constants, k-factors and exponents follow the standard's typical
+values, while the rated rises and loss ratios are assumed (see Limitations). Insulation ageing uses the IEC relative ageing rates,
 normal Kraft paper (doubles every 6 K above 98 degC) for distribution units and thermally upgraded paper
 (reference 110 degC) for the others.
 
@@ -50,8 +51,10 @@ Two solvers are implemented:
 **Daily dynamic rating:** for each day, bisection finds the largest peak load such that, with that day's
 load shape (and the two preceding days at the same scaling, for a consistent oil state), the hot-spot stays
 at or below 120 degC, top oil at or below 105 degC, current at or below 1.5 pu (IEC normal cyclic loading
-limits), and the day's insulation ageing at or below one day. All 1,075 days are solved in parallel in
-about 0.3 s. The six days with a clock change are left out.
+limits), and the day's insulation ageing at or below one day. All 1,075 rated days are solved in parallel in
+about 0.3 s. 21 of the 1,096 days of 2023-2025 are left out: the 6 days with a clock change (92 or 100
+quarter-hours), the 12 days that follow them (they lack two full preceding days), and 1-3 January 2023 (the
+data start at 01:00 local time on 1 January).
 
 ## Verification
 
@@ -70,7 +73,9 @@ about 0.3 s. The six days with a clock change are left out.
 
 The thermal model is a lumped heat balance: there is no flow field, so mass and momentum balances do not
 apply. The energy balance of the oil is checked to round-off (above). 12 automated tests in `tests/`; the independent
-checks are in `scripts/independent_checks.py`.
+checks are in `scripts/independent_checks.py` (output in `results/independent_checks.json`).
+
+![verification](figures/fig1_verification.png)
 
 ## Results
 
@@ -99,6 +104,10 @@ the peak, and the peak arrives in cold weather.
 | Medium/large ONAF | 1.38 | 1.21 | 1.36 | 1.15 |
 | Medium/large OF | 1.33 | 1.19 | 1.31 | 1.15 |
 
+The 1.5 pu current limit is the IEC 60076-7 normal cyclic value for distribution and medium power
+transformers. For large power transformers the standard limits the current to 1.3 pu, so the medium/large
+ratings above 1.3 pu hold for medium units only.
+
 In every case the 120 degC hot-spot limit binds first. At that loading the insulation ages only 0.05 to
 0.49 years per year, so the short-time temperature limit, not long-term ageing, sets the capacity. The
 coincidence of the Swiss winter peak with cold weather is worth about 0.23 pu, more than the whole gain over
@@ -126,7 +135,8 @@ Hot-spot binds on 908 days and ageing on 167. The ageing-limited days are warmer
   conclusions depend on when the peak happens.
 * **Ambient from one station**, hourly, with no solar heating of the tank and no wind effect on the coolers.
 * The IEC equations use fixed exponents and do not model how oil viscosity changes at low temperature.
-* Days with a clock change (6 of 1,097) are excluded from the daily rating.
+* 21 of the 1,096 days are excluded from the daily rating: the clock-change days, the two days after each,
+  and 1-3 January 2023.
 
 ## Files
 

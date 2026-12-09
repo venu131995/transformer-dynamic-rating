@@ -4,6 +4,8 @@
 2. ONAF, 2024, peak = nameplate: re-solve the IEC ODEs with scipy LSODA and compare with results/summary.json.
 3. The 1.384 pu headline (and the 6-month-shift case): brute-force scan over the full three years.
 4. Daily ratings of 8 random days: brute-force scan instead of bisection.
+
+Writes results/independent_checks.json.
 """
 import json
 from pathlib import Path
@@ -42,10 +44,12 @@ def ageing_days(h):
     return np.exp(15000 / 383 - 15000 / (h + 273)).sum() * 15 / 1440
 
 
+OUT = dict(data={}, brute_force_uniform_peak={}, daily_rating_random_days=[])
 print('1. data')
 for yr in (2023, 2024, 2025):
     d = df[df.time_utc.dt.year == yr]
     print(f'   {yr}: {d.load_mw.sum() * 0.25 / 1e6:.2f} TWh, peak {d.load_mw.max() / 1e3:.2f} GW')
+    OUT['data'][yr] = dict(energy_twh=d.load_mw.sum() * 0.25 / 1e6, peak_gw=d.load_mw.max() / 1e3)
 
 print('2. LSODA re-solve, ONAF 2024, peak = nameplate')
 d24 = df[df.time_utc.dt.year == 2024].reset_index(drop=True)
@@ -73,6 +77,8 @@ ref = [r for r in S['annual_peak_equals_nameplate']
        if r['cooling'] == 'Medium/large ONAF' and r['ambient'] == 'real' and r['year'] == 2024][0]
 print(f'   independent: hot-spot max {hs.max():.3f} degC, ageing {ageing_days(hs):.3f} d')
 print(f'   pipeline   : hot-spot max {ref["hot_spot_max"]:.3f} degC, ageing {ref["loss_of_life_days"]:.3f} d')
+OUT['lsoda_onaf_2024'] = dict(hot_spot_max=hs.max(), ageing_days=ageing_days(hs),
+                              pipeline_hot_spot_max=ref['hot_spot_max'], pipeline_ageing_days=ref['loss_of_life_days'])
 
 print('3. brute-force maximum uniform peak (three years, real ambient)')
 Kall = df.load_mw.values / df.load_mw.values.max()
@@ -84,10 +90,14 @@ for label, KK in [('as measured', Kall), ('shifted 6 months', np.roll(Kall, len(
         _, H, _ = sim(Ks, Aall, st)
         if H.max() > 120:
             break
-        best = s
+        best, h_best = s, H.max()
     ref = [r for r in S['max_uniform_peak'] if r['cooling'] == 'Medium/large ONAF' and
            r['ambient'] == ('real' if label == 'as measured' else 'real, load shifted 6 months')][0]
-    print(f'   {label}: brute force {best:.3f} pu, pipeline {ref["max_peak_pu"]:.4f} pu')
+    print(f'   {label}: brute force {best:.3f} pu, pipeline {ref["max_peak_pu"]:.4f} pu; '
+          f'max hot-spot {h_best:.3f} degC at {best:.3f} pu, {H.max():.3f} degC at {s:.3f} pu')
+    OUT['brute_force_uniform_peak'][label] = dict(
+        brute_force_pu=best, pipeline_pu=ref['max_peak_pu'], hot_spot_max_at_brute_force=h_best,
+        next_step_pu=s, hot_spot_max_at_next_step=H.max())
 
 print('4. daily rating, 8 random days (brute force step 0.0005 pu)')
 d = pd.read_csv(ROOT / 'results' / 'daily_rating.csv', parse_dates=['day'])
@@ -108,3 +118,7 @@ for i in np.random.default_rng(7).choice(len(d), 8, replace=False):
         else:
             break
     print(f'   {day.date()}: pipeline {d.rating_pu.iloc[i]:.4f}, brute force {best:.4f} ({d.binding.iloc[i]})')
+    OUT['daily_rating_random_days'].append(dict(day=str(day.date()), pipeline_pu=d.rating_pu.iloc[i],
+                                                brute_force_pu=best, binding=d.binding.iloc[i]))
+
+(ROOT / 'results' / 'independent_checks.json').write_text(json.dumps(OUT, indent=2, default=float))
